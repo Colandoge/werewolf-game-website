@@ -1,36 +1,69 @@
-players = [
-    "villager",
-    "werewolf",
-]
+function get_roles() {
+    return fetch("roles.json")
+    .then(jsonFile => jsonFile.json())
 
-extra_roles = []
+    .catch(error => {
+        alert("Error fetching roles.json, this may be because you are running this script in a high-security browser. Please select roles.json...")
+        file_button = document.createElement("button")
+        file_button.textContent = "Select File"
+        const importFile = () => new Promise(resolve => {
+            file_button.addEventListener("click", () => {
+                resolve(window.showOpenFilePicker({
+                    types: [{
+                        accept: { "application/json": [".json"] }
+                    }]
+                }))
+            })
+        })
+        
+        console.log(document.readyState)
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () => document.body.prepend(file_button))
+        } else {
+            document.body.prepend(file_button)
+        }
 
-turn_order = [
-    "werewolf",
-    "seer",
-    "robber",
-    "troublemaker",
-    "insomniac"
-]
-
-current_player = 0
-current_turn = 0
-
-screen = "next_player"
-
-function get_next_player() {
-    document.getElementById("next_player_name").textContent = players[current_player]
+        return importFile()
+        .then(fileHandles => fileHandles[0].getFile())
+        .then(file => file.text())
+        .then(text => {
+            file_button.remove()
+            return JSON.parse(text)
+        })
+    })
 }
 
 document.addEventListener('DOMContentLoaded', (event) => {
     init()
 })
 
-function init() {
+role_data = []
+
+current_player = 0
+current_turn = 0
+
+screen = "next_player"
+
+async function init() {
+    role_data = await get_roles()
+    console.log(role_data)
+
     show_current_screen()
-    if (screen == "next_player") {
-        get_next_player()
-    }
+}
+
+function get_next_player() {
+    document.getElementById("next_player_name").textContent = role_data[current_player]["name"]
+}
+
+function start_turn() {
+    screen = "standard_turn_screen"
+    show_current_screen()
+}
+
+function end_turn() {
+    current_player++
+    screen = "next_player"
+    show_current_screen()
 }
 
 function show_current_screen() {
@@ -39,11 +72,10 @@ function show_current_screen() {
         element.classList.add("hidden")
     });
     document.getElementById(screen).classList.remove("hidden")
-}
 
-function start_turn() {
-    screen = "standard_turn_screen"
-    show_current_screen()
+    if (screen == "next_player") {
+        get_next_player()
+    }
 }
 
 // Toggle button class
@@ -51,15 +83,12 @@ class ToggleButton extends HTMLButtonElement {
     constructor() {
         super();
         this.addEventListener("click", () => {
-            if (this.hasAttribute("radio")) {
+            if (this.parentNode.hasAttribute("radio")) {
                 // deselect siblings if radio mode enabled
                 const siblings = Array.from(this.parentNode.children)
                     .filter(child => child !== this)
-                for (let i=0; i<siblings.length; i++) {
-                    siblings[i].classList.remove("selected")
-                }
+                siblings.forEach(element => element.classList.remove("selected"))
                 this.classList.add("selected")
-            
             } else {
                 this.classList.toggle("selected")
             }
@@ -67,4 +96,4 @@ class ToggleButton extends HTMLButtonElement {
     }
 }
 
-customElements.define("toggle-button", ToggleButton, { extends: 'button' })
+customElements.define("toggle-button", ToggleButton, { extends: "button" })
