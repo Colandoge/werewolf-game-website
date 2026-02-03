@@ -6,6 +6,7 @@
     <head>
         <link rel="stylesheet" href="styles.css">
         <script src="script.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body>
         <div id = "next_player" class = "screen">
@@ -18,19 +19,19 @@
             <p id = "body" class = "text_field">This is the text field</p>
             
             <div id="player_button_grid" class="button_container">
-                <button is="toggle-button" id = "player_0">Name</button>
-                <button is="toggle-button" id = "player_1">Name</button>
-                <button is="toggle-button" id = "player_2">Name</button>
-                <button is="toggle-button" id = "player_3">Name</button>
-                <button is="toggle-button" id = "player_4">Name</button>
+                <button is="toggle-button" id="player_0">Name</button>
+                <button is="toggle-button" id="player_1">Name</button>
+                <button is="toggle-button" id="player_2">Name</button>
+                <button is="toggle-button" id="player_3">Name</button>
+                <button is="toggle-button" id="player_4">Name</button>
             </div>
-            <div id="card_button_grid" class="button_container">
-                <button is="toggle-button" radio id = "card_0">Card 1</button>
-                <button is="toggle-button" radio id = "card_1">Card 2</button>
-                <button is="toggle-button" radio id = "card_2">Card 3</button>
+            <div id="card_button_grid" class="button_container" radio>
+                <button is="toggle-button" id="card_0">Card 1</button>
+                <button is="toggle-button" id="card_1">Card 2</button>
+                <button is="toggle-button" id="card_2">Card 3</button>
             </div>
 
-            <button id = "end_turn">End Turn</button>
+            <button id = "end_turn" onclick = "end_turn()">End Turn</button>
         </div>
 
 

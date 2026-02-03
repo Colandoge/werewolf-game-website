@@ -1,0 +1,35 @@
+[
+    {
+        "name": "Werewolf",
+        "article": "a",
+        "affiliation": "werewolf",
+        "quote": "A wolf doesn't concern himself with the opinions of sheep.",
+        "ability": "Select one of the unused role cards to view.",
+        "result": "The card was [R]. Use this information wisely..."
+    },
+    {
+        "name": "Seer",
+        "article": "the",
+        "affiliation": "villager",
+        "quote": "I see...",
+        "ability1": "EITHER:\n Reveal one other player's role...",
+        "ability2": "OR:\nSelect two of the unused role cards to view.",
+        "result1": "You recieve a vision... showing you that [P] is [R]. Interesting...",
+        "result2": "You recieve a vision... revealing that [R] and [R] are not in the game. Hope that helped..."
+    },
+    {
+        "name": "Robber",
+        "article": "the",
+        "affiliation": "villager",
+        "quote": "What's mine is yours, and what's yours is MINE!",
+        "ability": "Choose one player to steal their role.",
+        "result": "You commited identity theft against [P], and became [R]!",
+        "result1": "As you are now [R], note that your objective has changed: "
+    },
+    {
+        "name": "Villager",
+        "article": "a",
+        "affiliation": "villager",
+        "quote": "You are not special. You are not a beautiful or unique snowflake. You're the same decaying organic matter as everything else."
+    }
+]
