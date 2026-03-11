@@ -9,29 +9,50 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
     <body>
+        <div id="game_setup" class="screen">
+            <h1>Game Setup</h1>
+            <form id="setup_form">
+                <h2>1. Players</h2>
+                <p>Enter the name of each player below, each on a separate line:</p>
+                <textarea id="player_names">Player 1&#10;Player 2&#10;Player 3</textarea>
+
+                <h2>2. Select Roles</h2>
+                <p>Choose <b id="n_roles">6</b> roles from the options below:</p>
+                <div id="role_select" class="button_grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <button type="button" is="toggle-button" id="rolen"></button>
+                </div>
+
+                <input id="begin_game" type="submit" value="Begin Game" disabled></input>
+            </form>
+        </div>
+
         <div id = "next_player" class = "screen">
-            <h1 id = "next_player_name" class = "text_field"></h1>
-            <button id = "start_turn" onclick = "start_turn()">Start Turn</button>
+            <h1 id="next_player_name" class="text_field"></h1>
+            <button id="start_turn" onclick="start_turn()">Start Turn</button>
         </div>
 
         <div id = "standard_turn_screen" class = "screen">
-            <h1 id = "header" class = "text_field_header">This is the text field header</h1>
-            <p id = "body" class = "text_field">This is the text field</p>
+            <h1 id="header" class="text_field_header">This is the text field header</h1>
+            <p id="body" class="text_field">This is the text field</p>
             
-            <div id="player_button_grid" class="button_container">
-                <button is="toggle-button" id="player_0">Name</button>
-                <button is="toggle-button" id="player_1">Name</button>
-                <button is="toggle-button" id="player_2">Name</button>
-                <button is="toggle-button" id="player_3">Name</button>
-                <button is="toggle-button" id="player_4">Name</button>
-            </div>
-            <div id="card_button_grid" class="button_container" radio>
-                <button is="toggle-button" id="card_0">Card 1</button>
-                <button is="toggle-button" id="card_1">Card 2</button>
-                <button is="toggle-button" id="card_2">Card 3</button>
-            </div>
+            <form id="standard_turn_form">
+                <div class="button_grid" input="center_card">
+                    <button type="button" is="toggle-button" id="player_0">Name</button>
+                    <button type="button" is="toggle-button" id="player_1">Name</button>
+                    <button type="button" is="toggle-button" id="player_2">Name</button>
+                    <button type="button" is="toggle-button" id="player_3">Name</button>
+                    <button type="button" is="toggle-button" id="player_4">Name</button>
+                </div>
 
-            <button id = "end_turn" onclick = "end_turn()">End Turn</button>
+                <input type="hidden" id="center_card">
+                <div class="button_grid" input="center_card" radio style="grid-template-columns: repeat(3, 1fr);">
+                    <button type="button" is="toggle-button" id="card_0">Card 1</button>
+                    <button type="button" is="toggle-button" id="card_1">Card 2</button>
+                    <button type="button" is="toggle-button" id="card_2">Card 3</button>
+                </div>
+
+                <input type="submit" id="end_turn" value="End Turn"></button>
+            </form>
         </div>
 
 

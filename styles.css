@@ -2,6 +2,11 @@
     display: none !important;
 }
 
+body {
+    max-width: 500px;
+    margin: 50px auto;
+}
+
 #start_turn {
     width: 100%
 }
@@ -10,28 +15,25 @@
     width: 100%
 }
 
-.button_container {
-    margin-bottom: 20px;
-}
-
 .selected {
     background-color: black;
     color: white;
 }
 
-#player_button_grid {
+.button_grid {
     display: grid;
-    grid-template-columns: auto;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ;
+    grid-template-columns: 1fr;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ;
     gap: 5px;
+    margin-bottom: 20px;
 }
 
-#card_button_grid {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    gap: 5px;
+#player_names {
+    width: 100%;
+    field-sizing: content;
 }
 
-button {
+button, input[type=submit] {
+    width: 100%;
     padding: 10px;
 }
 
