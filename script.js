@@ -1,40 +1,3 @@
-function get_roles() {
-    return fetch("roles.json")
-    .then(jsonFile => jsonFile.json())
-
-    .catch(error => {
-        alert("Error fetching roles.json, this may be because you are running this script in a high-security browser. Please select roles.json...");
-        const file_button = document.createElement("button");
-        file_button.textContent = "Select File";
-        const importFile = () => new Promise(resolve =>
-            file_button.addEventListener("click", () =>
-                resolve(
-                    window.showOpenFilePicker({
-                        types: [{
-                            accept: { "application/json": [".json"] }
-                        }]
-                    })
-                )
-            )
-        );
-        
-        console.log(document.readyState);
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", () => document.body.prepend(file_button));
-        } else {
-            document.body.prepend(file_button);
-        }
-
-        return importFile()
-        .then(fileHandles => fileHandles[0].getFile())
-        .then(file => file.text())
-        .then(text => {
-            file_button.remove();
-            return JSON.parse(text);
-        });
-    });
-}
-
 // Fisher-Yates shuffle
 function array_shuffle(list) {
     let current_index = list.length;
@@ -50,10 +13,22 @@ document.addEventListener('DOMContentLoaded', (event) => {
     init();
 });
 
-const player_list = [];
+const role_data = [ // Array of all Roles in the game
+    new Villager,
+    new Villager,
+    new Villager,
+    new Villager,
+    new Werewolf,
+    new Werewolf
+];
+// add id field
+let i = 0;
+role_data.forEach(role => role.id = i++);
+console.log(role_data);
 
-const role_data = [];
-const player_data = []; // {player_name: "", playerid: 0, original_roleid = 0, current_roleid = 0}
+const player_list = []; // Array of players' names (strings)
+const player_data = []; // Array of Player objects
+const center_data = []; // Array of Role objects (always length 3)
 
 let current_playerid = 0;
 let current_roleid = -1;
@@ -61,27 +36,10 @@ let current_roleid = -1;
 let screen = "";
 
 async function init() {
-    role_data.push(...await get_roles());
-    // add id field
-    let i = 0;
-    role_data.forEach(role => role.id = i++);
-    console.log(role_data);
-
     document.getElementById("setup_form").addEventListener("submit", begin_game);
     document.getElementById("standard_turn_form").addEventListener("submit", end_turn);
 
     show_screen("game_setup");
-}
-
-function get_next_player() {
-    document.getElementById("next_player_name").textContent = player_list[current_playerid];
-    current_roleid = player_data.find(player => player.playerid === current_playerid).original_roleid;
-}
-
-function start_turn() {
-    document.getElementById("header").innerHTML = `You are ${role_data[current_roleid].article} <b>${role_data[current_roleid].name}</b>`;
-
-    show_screen("standard_turn_screen");
 }
 
 function show_screen(scr) {
@@ -98,6 +56,8 @@ function show_screen(scr) {
         get_next_player();
     }
 }
+
+// SCREENS
 
 function setup_game() {
     // load roles
@@ -137,36 +97,93 @@ function setup_game() {
 function begin_game(event) {
     event.preventDefault();
 
-    const button_grid = document.getElementById("role_select");
+    const role_grid = document.getElementById("role_select");
 
     player_list.push(...document.getElementById("player_names").value.split('\n'));
 
+    // randomise the roles
     let role_list = [];
-    button_grid.children
-    for (const button of button_grid.children) {
+    for (const button of role_grid.children) {
         if (button.classList.contains("selected")) {
-            role_list.push(parseInt(button.id.slice(4)));
+            const role_no = parseInt(button.id.slice(4));
+            role_list.push(role_data[role_no]);
         }
     }
     array_shuffle(role_list)
+
+    // build player_data and center_data
     
     for (let i = 0; i < player_list.length; i++) {
-        player_data.push({
-            player_name: player_list[i],
-            playerid: i,
-            original_roleid: role_list[i], // extract from button id
-            current_roleid: role_list[i]
-        })
+        player_data.push(new Player(player_list, role_list, i));
     }
-    console.log(player_data)
+    console.log(player_data);
+
+    for (let i = role_list.length - 3; i < role_list.length; i++) {
+        center_data.push(role_list[i]);
+    }
+    console.log(center_data);
+
+    // initialise player_select_template
+    const player_grid = document.getElementById("player_select_template");
+    const orig_player_button = player_grid.children[0];
+
+    for (const player of player_data) {
+        const button = orig_player_button.cloneNode();
+        button.textContent = player.player_name;
+        button.id = `player${player.playerid}`;
+        player_grid.appendChild(button);
+    }
+    orig_player_button.remove();
 
     show_screen("next_player");
+}
+
+function get_next_player() {
+    document.getElementById("next_player_name").textContent = `${player_list[current_playerid]}'s turn`;
+}
+
+function start_turn() {
+    const player = player_data[current_playerid];
+
+    document.getElementById("header").innerHTML = `You are ${player.original_role.pretty_name}`;
+    document.getElementById("quote").textContent = player.original_role.quote;
+
+    // get action_options and build the action form
+
+    const action_options = player.original_role.action_choice(player, player_data);
+    console.log(action_options)
+
+    const end_turn_button = document.getElementById("end_turn");
+    for (line of action_options) {
+        if (line[0] === "$") { // insert input field
+            
+        
+        } else { // insert text
+            const p = document.createElement("p");
+            p.classList.add("text_field");
+            p.classList.add("temp");
+            p.innerHTML = line;
+            end_turn_button.before(p);
+        }
+    }
+
+    show_screen("standard_turn_screen");
+}
+
+function show_action_result() {
+
 }
 
 function end_turn(event) {
     event.preventDefault();
 
-    current_playerid++;
+    // remove all temporary elements
+    for (el of document.getElementsByClassName("temp")) {
+        el.remove()
+    }
+
+    // go to next player
+    current_playerid = (current_playerid + 1) % player_data.length;
     show_screen("next_player");
 }
 

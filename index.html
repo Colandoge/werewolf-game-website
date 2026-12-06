@@ -5,6 +5,7 @@
 
     <head>
         <link rel="stylesheet" href="styles.css">
+        <script src="roles.js"></script>
         <script src="script.js"></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
@@ -33,19 +34,14 @@
 
         <div id = "standard_turn_screen" class = "screen">
             <h1 id="header" class="text_field_header">This is the text field header</h1>
-            <p id="body" class="text_field">This is the text field</p>
+            <p id="quote" class="text_field">This is the text field</p>
             
             <form id="standard_turn_form">
-                <div class="button_grid" input="center_card">
+                <div id="player_select_template" class="button_grid" input="center_card">
                     <button type="button" is="toggle-button" id="player_0">Name</button>
-                    <button type="button" is="toggle-button" id="player_1">Name</button>
-                    <button type="button" is="toggle-button" id="player_2">Name</button>
-                    <button type="button" is="toggle-button" id="player_3">Name</button>
-                    <button type="button" is="toggle-button" id="player_4">Name</button>
                 </div>
 
-                <input type="hidden" id="center_card">
-                <div class="button_grid" input="center_card" radio style="grid-template-columns: repeat(3, 1fr);">
+                <div id="center_select_template" class="button_grid" input="center_card" radio style="grid-template-columns: repeat(3, 1fr);">
                     <button type="button" is="toggle-button" id="card_0">Card 1</button>
                     <button type="button" is="toggle-button" id="card_1">Card 2</button>
                     <button type="button" is="toggle-button" id="card_2">Card 3</button>
