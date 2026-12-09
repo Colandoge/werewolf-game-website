@@ -19,7 +19,7 @@
 
                 <h2>2. Select Roles</h2>
                 <p>Choose <b id="n_roles">6</b> roles from the options below:</p>
-                <div id="role_select" class="button_grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div id="role_select" is="button-grid" selections="6" class="button_grid" style="grid-template-columns: repeat(4, 1fr);">
                     <button type="button" is="toggle-button" id="rolen"></button>
                 </div>
 
@@ -37,11 +37,11 @@
             <p id="quote" class="text_field">This is the text field</p>
             
             <form id="standard_turn_form">
-                <div id="player_select_template" class="button_grid" input="center_card">
+                <div id="player_select_template" is="button-grid" class="button_grid hidden" input="center_card">
                     <button type="button" is="toggle-button" id="player_0">Name</button>
                 </div>
 
-                <div id="center_select_template" class="button_grid" input="center_card" radio style="grid-template-columns: repeat(3, 1fr);">
+                <div id="center_select_template" is="button-grid" class="button_grid hidden" input="center_card" selections="1" style="grid-template-columns: repeat(3, 1fr);">
                     <button type="button" is="toggle-button" id="card_0">Card 1</button>
                     <button type="button" is="toggle-button" id="card_1">Card 2</button>
                     <button type="button" is="toggle-button" id="card_2">Card 3</button>

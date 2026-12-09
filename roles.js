@@ -15,6 +15,7 @@ class Role {
     article = "a"; // default
     affiliation = "";
     quote = "";
+    action_performed = false;
     
     get pretty_name() {
         return `${this.article} <u>${this.name}</u>`;
@@ -33,7 +34,7 @@ class Role {
 class Villager extends Role {
     name = "Villager";
     affiliation = "Villager";
-    quote = "You are not special. You are not a beautiful or unique snowflake. You're the same decaying organic matter as everything else.";
+    quote = "Who? What? When? Where? Why? How? Which?";
 }
 
 class Werewolf extends Role {
@@ -41,16 +42,24 @@ class Werewolf extends Role {
     affiliation = "Werewolf";
     quote = "A wolf doesn't concern himself with the opinions of sheep.";
 
+    viewed_card = null;
+
     action_choice(player, player_data) {
         const other_werewolves = player_data.filter(p => p !== player && p.original_role.name === "Werewolf");
 
         let action_body = [];
         if (other_werewolves.length === 0) {
-            // allow viewing of 1 center card
-            action_body = [
-                "There are no other <u>Werewolves</u>. Select one of the unused role cards to view...",
-                "$c1"
-            ]
+            if (this.action_performed) {
+                action_body = [
+                    `There are no other <u>Werewolves</u>. You know that ${this``.viewed_card.pretty_name} was absent at the start of the game.`
+                ]
+            } else {
+                // allow viewing of 1 center card
+                action_body = [
+                    "There are no other <u>Werewolves</u>. Select one of the unused role cards to view...",
+                    "$c1"
+                ]
+            }
         } else {
             action_body = [
                 `The other <u>Werewolf</u> in this game is ${other_werewolves[0].player_name}.`
@@ -60,8 +69,9 @@ class Werewolf extends Role {
     }
 
     action_result(player, player_data, action_result) {
+        this.viewed_card = action_result.c1;
         let action_body = [
-            `Viewing the center cards, you now know that ${action_result.c1.pretty_name} is not in the game.`
+            `Viewing the center cards, you now know that ${this.viewed_card.pretty_name} was absent at the start of the game.`
         ];
         return action_body;
     }

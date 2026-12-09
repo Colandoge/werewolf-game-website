@@ -68,7 +68,7 @@ function setup_game() {
         const button = orig_button.cloneNode();
         button.textContent = role.name;
         button.id = `role${role.id}`;
-        button.onclick = count_selected;
+        // button.onclick = count_selected;
         button_grid.appendChild(button);
     }
     orig_button.remove();
@@ -78,20 +78,12 @@ function setup_game() {
     document.getElementById("player_names").addEventListener("input", event => {
         let text = document.getElementById("player_names").value;
         let n_lines = text.split('\n').length;
-        required_n_roles = n_lines + 3;
+        required_n_roles = n_lines;
+
+        document.getElementById("role_select").setAttribute("selections", required_n_roles);
+        document.getElementById("role_select").validate_input();
         document.getElementById("n_roles").textContent = required_n_roles;
     })
-
-    // verify the correct number is selected
-    function count_selected() {
-        let count = 0;
-        for (const button of button_grid.children) {
-            if (button.classList.contains("selected")) {
-                count++;
-            }
-        }
-        document.getElementById("begin_game").disabled = count !== required_n_roles;
-    }
 }
 
 function begin_game(event) {
@@ -156,12 +148,40 @@ function start_turn() {
     const end_turn_button = document.getElementById("end_turn");
     for (line of action_options) {
         if (line[0] === "$") { // insert input field
-            
-        
+            /* input field code format:
+            char 0 = "$"
+            char 1 = "p" for player, "c" for character
+            char 2 = expected number of selections, or 0 for none
+            rest of string = name of input field
+            */
+            // as soon as an input field exists, disable end turn button by default
+            document.getElementById("end_turn").disabled = true;
+
+            let grid;
+            if (line[1] === "p") {
+                grid = document.getElementById("player_select_template").cloneNode(true);
+            } else if (line[1] === "c") {
+                grid = document.getElementById("center_select_template").cloneNode(true);
+            }
+            grid.classList.remove("hidden"); // unhide
+            grid.classList.add("temp"); // make temporary
+            grid.id = `grid${line.slice(1)}`; // remove "$" from id
+            // rename child IDs
+            for (child of grid.children) {
+                child.id = `${line.slice(1)}$${child.id}`;
+            }
+            // set expected number of selections
+            if (line[2] == "0") {
+                grid.removeAttribute("selections");
+            } else {
+                grid.setAttribute("selections", line[2]);
+            }
+            end_turn_button.before(grid);
+                
         } else { // insert text
-            const p = document.createElement("p");
+            const p = document.createElement("p"); // build simple p element
             p.classList.add("text_field");
-            p.classList.add("temp");
+            p.classList.add("temp"); // make temporary
             p.innerHTML = line;
             end_turn_button.before(p);
         }
@@ -177,10 +197,14 @@ function show_action_result() {
 function end_turn(event) {
     event.preventDefault();
 
+    // TODO: check if the current form contains inputs - if so, instead of going to next player, show an additional screen with action results (show_action_result())
+
     // remove all temporary elements
-    for (el of document.getElementsByClassName("temp")) {
-        el.remove()
+    const temp_elements = document.getElementsByClassName("temp");
+    for (let i = temp_elements.length - 1; i >= 0; i--) {
+        temp_elements[i].remove();
     }
+    document.getElementById("end_turn").disabled = false; // reenable end turn button
 
     // go to next player
     current_playerid = (current_playerid + 1) % player_data.length;
@@ -192,24 +216,56 @@ class ToggleButton extends HTMLButtonElement {
     constructor() {
         super();
         this.addEventListener("click", () => {
-            if (this.parentNode.hasAttribute("radio")) {
-                // deselect siblings if radio mode enabled
+            // radio mode
+            if (this.parentElement.getAttribute("selections") == 1) {
+                // deselect siblings
                 const siblings = Array.from(this.parentNode.children)
                     .filter(child => child !== this);
                 siblings.forEach(element => element.classList.remove("selected"));
-
-                const input_elem = document.getElementById(this.parentNode.getAttribute("input"));
-                this.classList.toggle("selected");
-                if (this.hasAttribute("selected")) {
-                    input_elem.setAttribute("value", this.id);
-                } else {
-                    input_elem.setAttribute("value", "");
-                }
-            } else {
-                this.classList.toggle("selected");
             }
+
+            this.classList.toggle("selected");
+
+            this.parentElement.validate_input();
         });
     }
 }
 
+// Button grid class (div holding ToggleButton elements)
+class ButtonGrid extends HTMLDivElement {
+    constructor() {
+        super();
+    }
+    
+    validate_input() {
+        // console.log("triggered")
+        // Attribute "selections" is the required number of pressed buttons
+        if (!this.hasAttribute("selections")) {
+            return 
+        }
+
+        let count = 0;
+        for (const button of this.children) {
+            if (button.classList.contains("selected")) {
+                count++;
+            }
+        }
+        if (this.getAttribute("selections") == count) {
+            this.setAttribute("valid", "");
+        } else {
+            this.removeAttribute("valid");
+        }
+
+        // Update the parent form's submit button by checking all visible grids in the form
+        const grids = this.parentElement.querySelectorAll('[is="button-grid"]');
+        console.log(grids);
+        let all_valid = true;
+        for (const g of grids) {
+            all_valid &&= g.classList.contains("hidden") || g.hasAttribute("valid");
+        }
+        this.parentElement.querySelector('[type="submit"]').disabled = !all_valid;
+    }
+}
+
 customElements.define("toggle-button", ToggleButton, { extends: "button" });
+customElements.define("button-grid", ButtonGrid, { extends: "div" });
