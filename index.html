@@ -37,14 +37,18 @@
             <p id="quote" class="text_field">This is the text field</p>
             
             <form id="standard_turn_form">
-                <div id="player_select_template" is="button-grid" class="button_grid hidden" input="center_card">
+                <div id="player_select_template" is="button-grid" class="button_grid hidden">
                     <button type="button" is="toggle-button" id="player_0">Name</button>
                 </div>
 
-                <div id="center_select_template" is="button-grid" class="button_grid hidden" input="center_card" selections="1" style="grid-template-columns: repeat(3, 1fr);">
+                <div id="center_select_template" is="button-grid" class="button_grid hidden" selections="1" style="grid-template-columns: repeat(3, 1fr);">
                     <button type="button" is="toggle-button" id="card_0">Card 1</button>
                     <button type="button" is="toggle-button" id="card_1">Card 2</button>
                     <button type="button" is="toggle-button" id="card_2">Card 3</button>
+                </div>
+
+                <div id="do_nothing_template" is="button-grid" class="button_grid hidden">
+                    <button type="button" is="toggle-button" id="do_nothing">Do Nothing</button>
                 </div>
 
                 <input type="submit" id="end_turn" value="End Turn"></button>
@@ -52,8 +56,13 @@
         </div>
 
 
-        <div id = "null_turn" class = "screen">
+        <div id = "action_result" class = "screen">
+            <h1 id="header_2" class="text_field_header">This is the text field header</h1>
+            <p id="quote_2" class="text_field">This is the text field</p>
 
+            <form id="action_result_form">
+                <input type="submit" id="end_turn_2" value="End Turn"></button>
+            </form>
         </div>
         
         <!-- <div class = "grid">
